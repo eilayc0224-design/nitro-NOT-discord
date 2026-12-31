@@ -1,5 +1,7 @@
 name: Build Nitro PvP
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,3 +20,13 @@ jobs:
         with:
           name: NitroPvP-mod
           path: build/libs/*.jar
+      - name: Publish download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/libs/nitropvp-1.0.0.jar nitropvp.jar
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 nitropvp.jar --clobber
+          else
+            gh release create v1.0.0 nitropvp.jar --target "$GITHUB_SHA" --title "Nitro PvP 1.0.0" --notes "Fabric 1.21.11. Needs Fabric API. Press M for the menu."
+          fi
